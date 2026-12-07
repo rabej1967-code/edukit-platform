@@ -485,6 +485,7 @@ footer a{color:rgba(255,255,255,.4);}
     </div>
     <div class="vid-modal-frame-wrap">
       <iframe id="vmFrame" class="vid-modal-frame" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <video id="vmVideo" class="vid-modal-frame" controls playsinline preload="none" controlsList="nodownload" style="background:#000"></video>
       <div class="vid-modal-ph" id="vmPh">
         <div class="vm-ph-ic">🎬</div>
         <div class="vm-ph-t" id="vmPhT">Video Akan Datang</div>
@@ -707,11 +708,13 @@ const EDUKIT_VIDEOS = {
   skpm:       { nama:'SKPM Pro',                    pakej:'pentadbir', pakejLabel:'Pakej Pentadbir', ikon:'⭐', ringkasan:'Kualiti pengurusan sekolah — IKS, Standard 1–5, jana laporan kualiti PDF.',                 ytId:'GANTI_ID_SKPM_PRO' },
 }
 
+const EDUKIT_FILES = {eduassign:1,spin:1,gantt:1,kokum:1,moodradar:1,orgchart:1,rph:1,senarai:1,edudash:1,headcount:1,stafftrack:1,kokum2:1,pencerapan:1,guruganti:1}
 Object.keys(EDUKIT_VIDEOS).forEach(k => {
   const v = EDUKIT_VIDEOS[k], id = v.ytId
-  v.hasVideo = !id.startsWith('GANTI_')
-  v.ytUrl = v.hasVideo ? 'https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&modestbranding=1' : ''
-  v.thumbnail = v.hasVideo ? 'https://img.youtube.com/vi/'+id+'/mqdefault.jpg' : ''
+  v.file = EDUKIT_FILES[k] ? 'videos/'+k+'.mp4' : ''
+  v.hasVideo = !!v.file || !id.startsWith('GANTI_')
+  v.ytUrl = (v.hasVideo && !v.file) ? 'https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&modestbranding=1' : ''
+  v.thumbnail = v.file ? 'videos/'+k+'.jpg' : (v.hasVideo ? 'https://img.youtube.com/vi/'+id+'/mqdefault.jpg' : '')
 })
 
 function getVideosByPakej(pakej) {
@@ -821,7 +824,13 @@ function openVidModal(key) {
   document.getElementById('vmDs').textContent = v.ringkasan
   const frame = document.getElementById('vmFrame')
   const ph = document.getElementById('vmPh')
-  if (v.hasVideo) {
+  const vid = document.getElementById('vmVideo')
+  vid.pause(); vid.removeAttribute('src'); vid.style.display='none'
+  if (v.file) {
+    frame.src = ''; frame.style.display='none'; ph.style.display='none'
+    vid.poster = v.thumbnail; vid.src = v.file; vid.style.display='block'
+    vid.play().catch(()=>{})
+  } else if (v.hasVideo) {
     frame.src = v.ytUrl; frame.style.display='block'; ph.style.display='none'
   } else {
     frame.src = ''; frame.style.display='none'; ph.style.display='flex'
@@ -833,6 +842,7 @@ function openVidModal(key) {
 }
 
 function closeVidModal() {
+  const vv = document.getElementById('vmVideo'); vv.pause(); vv.removeAttribute('src'); vv.load()
   document.getElementById('vmFrame').src = ''
   document.getElementById('vidModal').classList.remove('open')
   document.body.style.overflow = ''
