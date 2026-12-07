@@ -691,7 +691,6 @@ function buyKS(){
 const EDUKIT_VIDEOS = {
   eduassign:  { nama:'GuruKits SK',                    pakej:'guru',      pakejLabel:'Pakej Guru',      ikon:'📋', ringkasan:'Agih dan pantau beban tugas guru mengikut bidang dan jana laporan PDF.',                     ytId:'GANTI_ID_EDUASSIGN_PRO' },
   eduassignsmk:{ nama:'GuruKits SMK',                    pakej:'guru',      pakejLabel:'Pakej Guru',      ikon:'📋', ringkasan:'Agih dan pantau beban tugas guru SMK mengikut bidang dan jana laporan PDF.',                     ytId:'GANTI_ID_EDUASSIGN_SMK' },
-  spin:       { nama:'SPIn Analytics',              pakej:'guru',      pakejLabel:'Pakej Guru',      ikon:'📈', ringkasan:'Analitik prestasi pelajar OTR vs AR, carta kemajuan dan kenal pasti pelajar berisiko.',    ytId:'GANTI_ID_SPIN_ANALYTICS' },
   spinpro:    { nama:'Dashboard SPIn Pro',          pakej:'guru',      pakejLabel:'Pakej Guru',      ikon:'📊', ringkasan:'Dashboard visual prestasi pelajar yang komprehensif dengan heatmap dan ranking.',            ytId:'GANTI_ID_DASHBOARD_SPIN_PRO' },
   gantt:      { nama:'GanttPro',                    pakej:'guru',      pakejLabel:'Pakej Guru',      ikon:'📅', ringkasan:'Carta Gantt digital untuk perancangan projek dan program sekolah.',                          ytId:'GANTI_ID_GANTT_PRO' },
   kokum:      { nama:'KokurikulumTrack',            pakej:'guru',      pakejLabel:'Pakej Guru',      ikon:'🏅', ringkasan:'Rekod kehadiran kokurikulum — persatuan, sukan, badan beruniform.',                         ytId:'GANTI_ID_KOKURIKULUM_TRACK' },
@@ -709,7 +708,7 @@ const EDUKIT_VIDEOS = {
   skpm:       { nama:'SKPM Pro',                    pakej:'pentadbir', pakejLabel:'Pakej Pentadbir', ikon:'⭐', ringkasan:'Kualiti pengurusan sekolah — IKS, Standard 1–5, jana laporan kualiti PDF.',                 ytId:'GANTI_ID_SKPM_PRO' },
 }
 
-const EDUKIT_FILES = {eduassign:1,eduassignsmk:'eduassign',spin:1,gantt:1,kokum:1,moodradar:1,orgchart:1,rph:1,senarai:1,edudash:1,headcount:1,stafftrack:1,kokum2:1,pencerapan:1,guruganti:1}
+const EDUKIT_FILES = {eduassign:1,eduassignsmk:'eduassign',spinpro:1,gantt:1,kokum:1,moodradar:1,orgchart:1,rph:1,senarai:1,edudash:1,headcount:1,stafftrack:1,kokum2:1,pencerapan:1,guruganti:1}
 Object.keys(EDUKIT_VIDEOS).forEach(k => {
   const v = EDUKIT_VIDEOS[k], id = v.ytId
   const fk = EDUKIT_FILES[k]===1 ? k : EDUKIT_FILES[k]
