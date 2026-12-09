@@ -716,7 +716,7 @@ const EDUKIT_VIDEOS = {
   skpm:       { nama:'SKPM Pro',                    pakej:'pentadbir', pakejLabel:'Pakej Pentadbir', ikon:'⭐', ringkasan:'Kualiti pengurusan sekolah — IKS, Standard 1–5, jana laporan kualiti PDF.',                 ytId:'GANTI_ID_SKPM_PRO' },
 }
 
-const EDUKIT_FILES = {eduassign:1,eduassignsmk:'eduassign',rphkssm:1,spinpro:1,gantt:1,kokum:1,moodradar:1,orgchart:1,rph:1,senarai:1,edudash:1,headcount:1,stafftrack:1,kokum2:1,pencerapan:1,guruganti:1}
+const EDUKIT_FILES = {eduassign:1,skpm:1,eduassignsmk:'eduassign',rphkssm:1,spinpro:1,gantt:1,kokum:1,moodradar:1,orgchart:1,rph:1,senarai:1,edudash:1,headcount:1,stafftrack:1,kokum2:1,pencerapan:1,guruganti:1}
 Object.keys(EDUKIT_VIDEOS).forEach(k => {
   const v = EDUKIT_VIDEOS[k], id = v.ytId
   const fk = EDUKIT_FILES[k]===1 ? k : EDUKIT_FILES[k]
