@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Konsol Pemilik — EduKit</title>
+<style>
+:root{--bg:#f1f5fd;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--blue:#1a56db;--green:#059669;--red:#dc2626;--amber:#d97706}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+.top{background:var(--blue);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.top b{font-size:17px}.top .sp{flex:1}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;font-weight:600}button:hover{background:#f1f5f9}
+button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}button.dng{color:var(--red)}button.sm{padding:3px 8px;font-size:12px}
+input,select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}.login{max-width:360px;margin:12vh auto;background:#fff;border-radius:14px;padding:24px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.login h1{font-size:20px;margin-bottom:4px}.login p{color:var(--mut);margin-bottom:14px;font-size:13px}.login input{width:100%;margin-bottom:10px}.err{color:var(--red);font-size:13px;margin-bottom:8px;min-height:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.stat{background:var(--card);border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+.stat .v{font-size:26px;font-weight:800}.stat .l{color:var(--mut);font-size:12px;margin-top:2px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}.bar input{flex:1;min-width:200px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tw{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto}table{width:100%;border-collapse:collapse;min-width:860px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#f8fafc;font-size:12px;color:var(--mut);cursor:pointer;user-select:none}tr:last-child td{border:0}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700}.p-guru{background:#dbeafe;color:#1e40af}.p-pentadbir{background:#ede9fe;color:#5b21b6}.p-gabungan{background:#fef3c7;color:#92400e}.p-kidspark{background:#dcfce7;color:#166534}.p-none{background:#f1f5f9;color:#64748b}
+.bad{color:var(--red);font-weight:700}.mut{color:var(--mut)}.acts{display:flex;gap:4px}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}.modal.on{display:flex}
+.mbox{background:#fff;border-radius:14px;padding:20px;max-width:420px;width:100%}.mbox h3{margin-bottom:8px}.mbox .pw{font:700 22px ui-monospace,monospace;background:#f1f5f9;border-radius:8px;padding:10px;text-align:center;margin:10px 0;user-select:all}
+.mbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.note{font-size:12px;color:var(--mut);margin-top:8px}
+</style></head><body>
+<div id="login" class="login"><h1>🔐 Konsol Pemilik</h1><p>EduKit — hanya untuk pemilik.</p>
+<input id="em" type="email" placeholder="Emel pemilik" autocomplete="username"><input id="pw" type="password" placeholder="Kata laluan" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+<div class="err" id="lerr"></div><button class="pri" style="width:100%" onclick="doLogin()">Log Masuk</button></div>
+<div id="app" style="display:none">
+<div class="top"><b>🛡️ Konsol Pemilik EduKit</b><span class="sp"></span><span id="who" style="font-size:12px;opacity:.9"></span><button onclick="load()">↻ Muat semula</button><button onclick="logout()">Log keluar</button></div>
+<div class="wrap">
+<div class="cards" id="cards"></div>
+<div class="tabs"><button id="t1" class="on" onclick="tab(1)">👥 Pelanggan</button><button id="t2" onclick="tab(2)">📜 Log Tindakan</button></div>
+<div id="v1"><div class="bar"><input id="q" placeholder="Cari emel, nama atau kod…" oninput="render()"><select id="fp" onchange="render()"><option value="">Semua pakej</option><option value="guru">Guru</option><option value="pentadbir">Pentadbir</option><option value="gabungan">Gabungan</option><option value="kidspark">KidSpark</option><option value="none">Tiada pakej</option></select>
+<select id="fs" onchange="render()"><option value="">Semua status</option><option value="never">Tidak pernah log masuk</option><option value="inactive">Tidak aktif 30+ hari</option><option value="new">Baharu (7 hari)</option><option value="banned">Digantung</option></select><button onclick="csv()">⬇ CSV</button></div>
+<div class="tw"><table><thead><tr><th onclick="sortBy('email')">Emel</th><th onclick="sortBy('name')">Nama</th><th onclick="sortBy('package_id')">Pakej</th><th onclick="sortBy('kod_sekolah')">Kod</th><th onclick="sortBy('created_at')">Daftar</th><th onclick="sortBy('last_sign_in_at')">Log masuk terakhir</th><th>Status</th><th>Tindakan</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="note" id="cnt"></div></div>
+<div id="v2" style="display:none"><div class="tw"><table><thead><tr><th>Masa</th><th>Tindakan</th><th>Sasaran</th><th>Butiran</th></tr></thead><tbody id="ab"></tbody></table></div><div class="note" id="anote"></div></div>
+</div></div>
+<div class="modal" id="md"><div class="mbox" id="mb"></div></div>
+<script>
+const SB_URL='https://aowzftmdriukxbltjtpm.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFvd3pmdG1kcml1a3hibHRqdHBtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NzAxOTQsImV4cCI6MjA5NDQ0NjE5NH0.17lKaGC-9jx1cDORx2btwfmzDYon3s3CN2dei2BM-Ac',FN=SB_URL+'/functions/v1/owner-console';
+let TOKEN='',ROWS=[],SORT={k:'created_at',d:-1};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>d?new Date(d).toLocaleDateString('ms-MY',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const ago=d=>{if(!d)return'—';const n=Math.floor((Date.now()-new Date(d))/864e5);return n<=0?'hari ini':n+' hari lalu'};
+async function api(body){const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+TOKEN},body:JSON.stringify(body)});const j=await r.json().catch(()=>({error:'Respons tidak sah'}));if(!r.ok)throw new Error(j.error||('Ralat '+r.status));return j}
+async function doLogin(){
+  $('lerr').textContent='';
+  try{const r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value})});
+    const j=await r.json();if(!r.ok||!j.access_token){$('lerr').textContent='Emel atau kata laluan tidak betul.';return}
+    TOKEN=j.access_token;$('pw').value='';await load();
+  }catch(e){$('lerr').textContent=e.message}
+}
+function logout(){TOKEN='';ROWS=[];$('app').style.display='none';$('login').style.display=''}
+async function load(){
+  try{const j=await api({action:'list'});ROWS=j.rows;$('who').textContent=j.me;$('login').style.display='none';$('app').style.display='';stats();render()}
+  catch(e){if($('app').style.display==='none'){$('lerr').textContent=e.message+(e.message==='Akses ditolak'?' — emel ini bukan pemilik.':'');TOKEN=''}else alert(e.message)}
+}
+function stats(){
+  const n=ROWS.length,d=x=>x?(Date.now()-new Date(x))/864e5:1e9;
+  const by=p=>ROWS.filter(r=>r.package_id===p).length;
+  const c=[['Jumlah pelanggan',n],['Pakej Guru',by('guru')],['Pakej Pentadbir',by('pentadbir')],['Gabungan',by('gabungan')],['KidSpark',by('kidspark')],
+   ['Baharu (7 hari)',ROWS.filter(r=>d(r.created_at)<=7).length],['Aktif (30 hari)',ROWS.filter(r=>d(r.last_sign_in_at)<=30).length],['Tidak pernah log masuk',ROWS.filter(r=>!r.last_sign_in_at).length]];
+  $('cards').innerHTML=c.map(x=>`<div class="stat"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join('');
+}
+function sortBy(k){SORT=SORT.k===k?{k,d:-SORT.d}:{k,d:1};render()}
+function filtered(){
+  const q=$('q').value.trim().toLowerCase(),fp=$('fp').value,fs=$('fs').value,d=x=>x?(Date.now()-new Date(x))/864e5:1e9;
+  return ROWS.filter(r=>(!q||(r.email+' '+r.name+' '+r.kod_sekolah).toLowerCase().includes(q))&&(!fp||(fp==='none'?!r.package_id:r.package_id===fp))&&
+   (!fs||(fs==='never'?!r.last_sign_in_at:fs==='inactive'?(r.last_sign_in_at&&d(r.last_sign_in_at)>30):fs==='new'?d(r.created_at)<=7:r.banned)))
+   .sort((a,b)=>String(a[SORT.k]||'').localeCompare(String(b[SORT.k]||''))*SORT.d);
+}
+function render(){
+  const L=filtered();$('cnt').textContent=L.length+' daripada '+ROWS.length+' pelanggan';
+  $('tb').innerHTML=L.map(r=>`<tr><td>${esc(r.email)}</td><td>${esc(r.name)||'<span class="mut">—</span>'}</td>
+   <td><span class="pill p-${esc(r.package_id||'none')}">${esc(r.package_id||'tiada')}</span></td><td class="mut">${esc(r.kod_sekolah)||'—'}</td>
+   <td>${fmt(r.created_at)}</td><td>${r.last_sign_in_at?fmt(r.last_sign_in_at)+' <span class="mut">('+ago(r.last_sign_in_at)+')</span>':'<span class="mut">tidak pernah</span>'}</td>
+   <td>${r.banned?'<span class="bad">Digantung</span>':r.must_change_password?'<span class="mut">Belum tukar KL</span>':'Aktif'}</td>
+   <td class="acts"><button class="sm" onclick="resetPw('${esc(r.id)}')">🔑 Reset KL</button><button class="sm" onclick="setPkg('${esc(r.id)}')">📦 Pakej</button>
+   <button class="sm ${r.banned?'':'dng'}" onclick="susp('${esc(r.id)}',${r.banned?0:1})">${r.banned?'▶ Buka':'⏸ Gantung'}</button></td></tr>`).join('')||'<tr><td colspan="8" class="mut" style="padding:20px">Tiada padanan.</td></tr>';
+}
+function row(id){return ROWS.find(r=>r.id===id)}
+function modal(h){$('mb').innerHTML=h;$('md').classList.add('on')}function closeM(){$('md').classList.remove('on')}
+async function resetPw(id){const r=row(id);if(!confirm('Tetapkan semula kata laluan portal untuk\n'+r.email+' ?\nKata laluan lama tidak akan berfungsi lagi.'))return;
+  try{const j=await api({action:'reset_password',id});modal(`<h3>Kata laluan baharu</h3><div class="mut">${esc(j.email)}</div><div class="pw">${esc(j.password)}</div><div class="note">Hantar kepada pelanggan (cth. WhatsApp). Pelanggan akan diminta menukarnya semasa log masuk. Kata laluan ini tidak disimpan di sini.</div><div class="mbtn"><button onclick="navigator.clipboard.writeText('${esc(j.password)}');this.textContent='Disalin ✓'">Salin</button><button class="pri" onclick="closeM();load()">Selesai</button></div>`)}catch(e){alert(e.message)}}
+function setPkg(id){const r=row(id);modal(`<h3>Tukar pakej</h3><div class="mut">${esc(r.email)}</div><select id="np" style="width:100%;margin-top:10px">${['guru','pentadbir','gabungan','kidspark'].map(p=>`<option value="${p}"${p===r.package_id?' selected':''}>${p}</option>`).join('')}</select>
+  <div class="note">⚠️ Ini menukar pakej pada dashboard pelanggan sahaja. Akaun dalam setiap app dicipta semasa pembelian; jika pelanggan naik taraf, akaun app tambahan perlu dicipta berasingan.</div><div class="mbtn"><button onclick="closeM()">Batal</button><button class="pri" onclick="savePkg('${esc(id)}')">Simpan</button></div>`)}
+async function savePkg(id){try{await api({action:'set_package',id,package_id:$('np').value});closeM();await load()}catch(e){alert(e.message)}}
+async function susp(id,on){const r=row(id);if(!confirm((on?'Gantung akses log masuk untuk ':'Buka semula akses untuk ')+r.email+' ?'))return;try{await api({action:on?'suspend':'unsuspend',id});await load()}catch(e){alert(e.message)}}
+async function tab(n){$('v1').style.display=n===1?'':'none';$('v2').style.display=n===2?'':'none';$('t1').className=n===1?'on':'';$('t2').className=n===2?'on':'';
+  if(n===2){try{const j=await api({action:'audit'});$('ab').innerHTML=(j.rows||[]).map(r=>`<tr><td>${fmt(r.at)} ${new Date(r.at).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.action)}</td><td>${esc(r.target)}</td><td class="mut">${esc(JSON.stringify(r.detail||{}))}</td></tr>`).join('')||'<tr><td colspan="4" class="mut" style="padding:20px">Belum ada tindakan.</td></tr>';$('anote').textContent=j.note||''}catch(e){alert(e.message)}}}
+function csv(){const L=filtered();const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';
+  const t=['emel,nama,pakej,kod,daftar,log_masuk_terakhir,digantung'].concat(L.map(r=>[r.email,r.name,r.package_id,r.kod_sekolah,r.created_at,r.last_sign_in_at,r.banned].map(q).join(','))).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+t],{type:'text/csv'}));a.download='pelanggan-edukit.csv';a.click()}
+$('md').addEventListener('click',e=>{if(e.target.id==='md')closeM()});
+</script></body></html>
