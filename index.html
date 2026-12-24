@@ -107,8 +107,9 @@ a{text-decoration:none;color:inherit;}
 .demo-fw{border-radius:14px;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.14);border:1px solid var(--bdr);position:relative;}
 .demo-lbl{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(10,22,40,.8);color:white;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:700;z-index:10;white-space:nowrap;}
 .demo-frame{width:100%;height:500px;border:none;display:block;}
-.demo-frame.ks{height:580px;}
-@media(max-width:600px){.demo-frame{height:420px;}.demo-frame.ks{height:600px;}}
+.demo-lbl[hidden]{display:none;}
+.demo-frame.ks{height:700px;}
+@media(max-width:600px){.demo-frame{height:420px;}.demo-frame.ks{height:min(620px,82vh);}}
 
 /* TESTIMONIALS */
 .testi-wrap{background:var(--p);padding:72px 16px;}
@@ -406,8 +407,7 @@ footer a{color:rgba(255,255,255,.4);}
     <div class="demo-tabs">
       <button class="dtab ag" id="dtab1" onclick="switchDemo(1)">📊 SPIn Analytics — Pakej Guru</button>
       <button class="dtab" id="dtab2" onclick="switchDemo(2)">🔍 SK@S Pencerapan — Pakej Pentadbir</button>
-      <button class="dtab" id="dtab3" onclick="switchDemo(3)">🔤 KidSpark: Pembina Perkataan</button>
-      <button class="dtab" id="dtab4" onclick="switchDemo(4)">🧠 KidSpark: Padanan Memori</button>
+      <button class="dtab" id="dtab3" onclick="switchDemo(3)">🎮 KidSpark: Bermain Tapi Belajar</button>
     </div>
     <div class="demo-info" id="demoInfo" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;">
       <strong>📊 Demo SPIn Analytics (Pakej Guru)</strong> — Daftar pelajar, masuk markah, tengok carta trend & analisis. Maksimum 10 pelajar dalam demo.
@@ -637,7 +637,7 @@ footer a{color:rgba(255,255,255,.4);}
       <div class="ks-fw">
         <a href="https://kidspark.cikgukita.com/" target="_blank" rel="noopener"><img class="ks-iframe" style="object-fit:cover;object-position:top" src="kidspark.jpg" alt="Paparan aplikasi KidSpark" loading="lazy"></a>
       </div>
-      <a class="ks-visit" href="#demo" onclick="switchDemo(3)">🎮 Cuba 2 permainan percuma di sini →</a>
+      <a class="ks-visit" href="#demo" onclick="switchDemo(3)">🎮 Cuba 5 aktiviti percuma di sini →</a>
       <a class="ks-visit" href="https://kidspark.cikgukita.com/" target="_blank" rel="noopener">Lawati kidspark.cikgukita.com untuk lihat sendiri →</a>
     </div>
   </div>
@@ -766,18 +766,15 @@ function goTo(id) { document.getElementById(id)?.scrollIntoView({behavior:'smoot
 function switchDemo(n) {
   document.getElementById('dtab1').className = 'dtab' + (n===1 ? ' ag' : '')
   document.getElementById('dtab2').className = 'dtab' + (n===2 ? ' ap' : '')
-  for (const k of [3,4]) document.getElementById('dtab'+k).className = 'dtab' + (n===k ? ' ak' : '')
-  document.getElementById('demoFrame').className = 'demo-frame' + (n>=3 ? ' ks' : '')
+  document.getElementById('dtab3').className = 'dtab' + (n===3 ? ' ak' : '')
+  document.getElementById('demoLbl').hidden = n===3
+  document.getElementById('demoFrame').className = 'demo-frame' + (n===3 ? ' ks' : '')
   const di = document.getElementById('demoInfo')
   if (n >= 3) {
-    const eja = n===3
     const f = document.getElementById('demoFrame')
-    f.src = eja ? 'demo-kidspark-eja.html' : 'demo-kidspark-memori.html'
-    f.title = eja ? 'Demo KidSpark Pembina Perkataan' : 'Demo KidSpark Padanan Memori'
-    document.getElementById('demoLbl').textContent = '🎮 Demo Langsung — KidSpark'
-    di.innerHTML = eja
-      ? '<strong>🔤 Demo Pembina Perkataan (KidSpark)</strong> — Tengok gambar, kemudian tekan huruf untuk mengeja. Awas, ada satu huruf tambahan! 4 perkataan dalam demo.'
-      : '<strong>🧠 Demo Padanan Memori (KidSpark)</strong> — Buka kad dan cari pasangan yang sama sebelum masa tamat. 2 tahap dalam demo.'
+    f.src = 'demo-kidspark.html'
+    f.title = 'Demo KidSpark: 5 permainan dan worksheet'
+    di.innerHTML = '<strong>🎮 Demo KidSpark: Bermain Tapi Belajar</strong> — Skrol untuk cuba 5 aktiviti: eja perkataan, bunyi haiwan, letup belon, kira benda, dan latihan matematik atau bahasa.'
     di.style.cssText = 'background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:11px 14px;margin-bottom:14px;font-size:13px;line-height:1.6;'
     return
   }
