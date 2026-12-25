@@ -354,6 +354,38 @@ function getSess() { try { return JSON.parse(localStorage.getItem('ek_sess_v2'))
 function setSess(d) { localStorage.setItem('ek_sess_v2', JSON.stringify(d)) }
 function clearSess() { localStorage.removeItem('ek_sess_v2') }
 
+// Token Supabase tamat selepas 1 jam. Perbaharui sebelum digunakan; jika gagal, minta log masuk semula.
+function tokenExp(t) { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp * 1000 } catch(e) { return 0 } }
+let REFRESHING = null
+function ensureToken() {
+  if (!CU || CU.isDemo) return Promise.resolve(false)
+  if (CU.token && tokenExp(CU.token) > Date.now() + 60000) return Promise.resolve(true)
+  if (!REFRESHING) REFRESHING = renewToken().finally(() => { REFRESHING = null })
+  return REFRESHING
+}
+async function renewToken() {
+  const saved = getSess()
+  const rt = (saved && saved.userId === CU.userId && saved.refresh) || CU.refresh
+  if (rt) {
+    const r = await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token', {
+      method:'POST', headers:{'apikey':SB_KEY,'Content-Type':'application/json'}, body:JSON.stringify({refresh_token:rt})
+    })
+    if (r.ok) {
+      const d = await r.json()
+      CU.token = SB_TOKEN = d.access_token; CU.refresh = d.refresh_token
+      setSess({...CU, tempPw:null})
+      return true
+    }
+    if (r.status >= 500 || r.status === 429) throw new Error('pelayan')
+  }
+  const em = CU.email
+  CU = null; clearSess(); showLogin()
+  document.getElementById('leml').value = em || ''
+  const b = document.getElementById('btnLogin'); b.disabled = false; b.textContent = 'Log Masuk →'
+  showErr('Sesi anda telah tamat. Sila log masuk semula, kemudian cuba sekali lagi.')
+  return false
+}
+
 async function doLogin() {
   const email = document.getElementById('leml').value.trim()
   const pw = document.getElementById('lpw').value
@@ -383,7 +415,7 @@ async function doLogin() {
     const prof = profData[0]
     let pkg = prof?.package_id || null
     const kodSekolah = prof?.kod_sekolah || null
-    CU = { email, name: prof?.fullname || email.split('@')[0], pkg, isDemo:false, mustChangePw: prof?.must_change_password === true, userId, token: SB_TOKEN, tempPw: pw, kodSekolah, kidspark_active: prof?.kidspark_active === true }
+    CU = { email, name: prof?.fullname || email.split('@')[0], pkg, isDemo:false, mustChangePw: prof?.must_change_password === true, userId, token: SB_TOKEN, refresh: authData.refresh_token, tempPw: pw, kodSekolah, kidspark_active: prof?.kidspark_active === true }
     setSess({...CU, tempPw: null, kodSekolah, kidspark_active: CU.kidspark_active}) // jangan simpan temp pw dalam storage
     if (CU.mustChangePw) { showForcePw(email, pw) }
     else { showDash() }
@@ -423,12 +455,16 @@ async function startRecovery() {
 async function doResetApp() {
   if (!CU || !CU.token) { toast('Sila log masuk semula.'); return }
   if (!confirm('Tetapkan semula kata laluan app anda kepada admin123? Anda akan diminta menukarnya semula.')) return
-  const r = await fetch(SB_URL+'/rest/v1/rpc/edukit_reset_my_app_password', {
-    method:'POST', headers:{...HDR,'Authorization':'Bearer '+CU.token}, body:'{}'
-  })
-  let d = null; try { d = await r.json() } catch(e) {}
+  let r, d = null
+  try {
+    if (!await ensureToken()) return
+    r = await fetch(SB_URL+'/rest/v1/rpc/edukit_reset_my_app_password', {
+      method:'POST', headers:{...HDR,'Authorization':'Bearer '+CU.token}, body:'{}'
+    })
+    try { d = await r.json() } catch(e) {}
+  } catch(e) { toast('Ralat sambungan. Sila cuba lagi.'); return }
   if (r.ok && d === true) toast('✓ Siap. Log masuk app dengan admin / admin123, kemudian tukar kata laluan.')
-  else toast('Gagal. Sila hubungi sokongan.')
+  else toast('Gagal. Sila WhatsApp kami: 0198634496')
 }
 
 function showForcePw(email, tempPw) {
@@ -448,6 +484,7 @@ async function doForcePw() {
   if (p1.length < 8) { err.textContent = 'Kata laluan mesti sekurang-kurangnya 8 aksara.'; err.style.display = 'block'; return }
   if (p1 !== p2) { err.textContent = 'Kata laluan tidak sepadan. Sila cuba lagi.'; err.style.display = 'block'; return }
   try {
+    if (!CU.recovery && !await ensureToken()) return
     // Update password via Supabase auth
     const r = await fetch(SB_URL+'/auth/v1/user', {
       method:'PUT',
@@ -626,7 +663,7 @@ async function doChgPw() {
   err.style.display = 'none'
   if (p1.length < 8) { err.textContent = 'Min 8 aksara.'; err.style.display='block'; return }
   if (p1 !== p2) { err.textContent = 'Tidak sepadan.'; err.style.display='block'; return }
-  if (!CU.token) { err.textContent = 'Sila log masuk semula.'; err.style.display='block'; return }
+  try { if (!await ensureToken()) return } catch(e) { err.textContent = 'Ralat sambungan. Sila cuba lagi.'; err.style.display='block'; return }
   const r = await fetch(SB_URL+'/auth/v1/user', {
     method:'PUT',
     headers:{...HDR,'Authorization':'Bearer '+CU.token},
