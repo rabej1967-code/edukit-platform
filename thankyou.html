@@ -90,6 +90,39 @@ footer a{color:rgba(255,255,255,.4);}
 .confetti-piece{position:absolute;width:10px;height:10px;border-radius:2px;animation:fall linear forwards;}
 @keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1;}100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
 </style>
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1476768974627859');
+fbq('track', 'PageView');
+
+// Rekod klik butang beli, simpan pakej untuk halaman terima kasih, kemudian buka Stripe
+const PIXEL_PAKEJ = {
+  1:  { content_name: 'Pakej Guru',      value: 95,  currency: 'MYR' },
+  2:  { content_name: 'Pakej Pentadbir', value: 95,  currency: 'MYR' },
+  3:  { content_name: 'Pakej Gabungan',  value: 165, currency: 'MYR' },
+  ks: { content_name: 'KidSpark',        value: 37,  currency: 'MYR' }
+}
+function pergiBayar(kod, url){
+  try { localStorage.setItem('edukit_beli', JSON.stringify({ kod: kod, masa: Date.now() })) } catch(e){}
+  try { fbq('track', 'InitiateCheckout', PIXEL_PAKEJ[kod]) } catch(e){}
+  setTimeout(function(){ window.location.href = url }, 300)
+}
+// Rekod pembelian sekali sahaja, jika pembeli datang dari butang beli dalam 24 jam
+try {
+  const b = JSON.parse(localStorage.getItem('edukit_beli') || 'null')
+  if (b && PIXEL_PAKEJ[b.kod] && Date.now() - b.masa < 86400000) fbq('track', 'Purchase', PIXEL_PAKEJ[b.kod])
+  localStorage.removeItem('edukit_beli')
+} catch(e){}
+</script>
+<!-- End Meta Pixel -->
 </head>
 <body>
 
@@ -219,7 +252,7 @@ launchConfetti()
 
 const KS_LINK = 'https://buy.stripe.com/cNibJ05Wx6ym6na3kl7g406'
 function buyKS(){
-  if (KS_LINK) { window.location.href = KS_LINK; return }
+  if (KS_LINK) { pergiBayar('ks', KS_LINK); return }
   window.open('https://wa.me/60198634496?text=' + encodeURIComponent('Salam, saya berminat membeli KidSpark (RM 37 sekali bayar). Boleh bantu?'), '_blank')
 }
 </script>

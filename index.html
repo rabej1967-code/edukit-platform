@@ -306,6 +306,33 @@ footer a{color:rgba(255,255,255,.4);}
 @keyframes nmR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 </style>
 <!-- cache-bust: 1788441305 -->
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1476768974627859');
+fbq('track', 'PageView');
+
+// Rekod klik butang beli, simpan pakej untuk halaman terima kasih, kemudian buka Stripe
+const PIXEL_PAKEJ = {
+  1:  { content_name: 'Pakej Guru',      value: 95,  currency: 'MYR' },
+  2:  { content_name: 'Pakej Pentadbir', value: 95,  currency: 'MYR' },
+  3:  { content_name: 'Pakej Gabungan',  value: 165, currency: 'MYR' },
+  ks: { content_name: 'KidSpark',        value: 37,  currency: 'MYR' }
+}
+function pergiBayar(kod, url){
+  try { localStorage.setItem('edukit_beli', JSON.stringify({ kod: kod, masa: Date.now() })) } catch(e){}
+  try { fbq('track', 'InitiateCheckout', PIXEL_PAKEJ[kod]) } catch(e){}
+  setTimeout(function(){ window.location.href = url }, 300)
+}
+</script>
+<!-- End Meta Pixel -->
 </head>
 <body>
 
@@ -526,7 +553,7 @@ footer a{color:rgba(255,255,255,.4);}
           <div class="arow"><div class="aic" style="background:#f5f3ff">🎮</div><div><div class="anm">GameKelas</div><div class="ads">Game seluruh kelas melalui satu skrin — MCQ, kad kilat</div></div></div>
         </div>
         <div class="pfoot">
-          <button class="pbtn blue" onclick="window.location.href=STRIPE[1]">Beli Pakej Guru — RM 95 →</button>
+          <button class="pbtn blue" onclick="pergiBayar(1, STRIPE[1])">Beli Pakej Guru — RM 95 →</button>
           <div class="pguar">🛡️ Jaminan wang balik 7 hari</div>
         </div>
       </div>
@@ -547,7 +574,7 @@ footer a{color:rgba(255,255,255,.4);}
           <div class="arow"><div class="aic" style="background:#fef2f2">⭐</div><div><div class="anm">SKPM Pro</div><div class="ads">Kualiti pengurusan sekolah — IKS, Standard 1–5</div></div></div>
         </div>
         <div class="pfoot">
-          <button class="pbtn blue" onclick="window.location.href=STRIPE[2]">Beli Pakej Pentadbir — RM 95 →</button>
+          <button class="pbtn blue" onclick="pergiBayar(2, STRIPE[2])">Beli Pakej Pentadbir — RM 95 →</button>
           <div class="pguar">🛡️ Jaminan wang balik 7 hari</div>
         </div>
       </div>
@@ -583,7 +610,7 @@ footer a{color:rgba(255,255,255,.4);}
           </div>
         </div>
         <div class="pfoot">
-          <button class="pbtn gold" onclick="window.location.href=STRIPE[3]">Beli Semua 18 Apps — RM 165 (jimat 13%) →</button>
+          <button class="pbtn gold" onclick="pergiBayar(3, STRIPE[3])">Beli Semua 18 Apps — RM 165 (jimat 13%) →</button>
           <div class="pguar">🎁 Termasuk akses KidSpark (bernilai RM 37)</div>
           <div class="pguar">🛡️ Jaminan wang balik 7 hari</div>
         </div>
@@ -697,7 +724,7 @@ const STRIPE = {
 }
 const KS_PRICE_TEXT = 'RM 37'
 function buyKS(){
-  if (STRIPE.ks) { window.location.href = STRIPE.ks; return }
+  if (STRIPE.ks) { pergiBayar('ks', STRIPE.ks); return }
   window.open('https://wa.me/60198634496?text=' + encodeURIComponent('Salam, saya berminat membeli KidSpark (RM 37 sekali bayar). Boleh bantu?'), '_blank')
 }
 
